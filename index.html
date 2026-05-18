@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Improver — AI Writing Assistant for Windows</title>
+  <meta name="description" content="Press Ctrl+Alt on any selected text and watch AI instantly improve your emails. Supports Claude, ChatGPT, and DeepSeek." />
+  <link rel="icon" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --indigo:   #6366f1;
+      --indigo-d: #4f46e5;
+      --purple:   #a855f7;
+      --bg:       #05050f;
+      --bg2:      #0d0d22;
+      --bg3:      #13132e;
+      --border:   #1e1e42;
+      --text:     #e8eaf6;
+      --muted:    #6b7280;
+      --card:     #0f0f26;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+      background: rgba(5,5,15,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo img { width: 32px; height: 32px; }
+    .nav-logo span { font-weight: 800; font-size: 17px; color: var(--text); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--indigo-d); color: #fff;
+      padding: 8px 20px; border-radius: 10px;
+      text-decoration: none; font-weight: 700; font-size: 14px;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: #4338ca; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 100px 5% 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated gradient orbs */
+    .hero::before, .hero::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: float 8s ease-in-out infinite;
+    }
+    .hero::before {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #6366f1, #7c3aed);
+      top: -100px; left: -150px;
+    }
+    .hero::after {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #a855f7, #6366f1);
+      bottom: -50px; right: -100px;
+      animation-delay: -4s;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* Star logo animation */
+    .hero-star {
+      width: 100px; height: 100px;
+      background: radial-gradient(circle at 40% 35%, #1a1040, #07071a);
+      border: 2px solid #4338ca;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 32px;
+      position: relative;
+      box-shadow: 0 0 40px rgba(99,102,241,.4), 0 0 80px rgba(99,102,241,.15);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 40px rgba(99,102,241,.4), 0 0 80px rgba(99,102,241,.15); }
+      50%       { box-shadow: 0 0 60px rgba(99,102,241,.7), 0 0 120px rgba(99,102,241,.3); }
+    }
+    .hero-star svg {
+      width: 52px; height: 52px;
+      animation: spin-slow 8s linear infinite;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(99,102,241,.12); border: 1px solid rgba(99,102,241,.3);
+      color: #a5b4fc; font-size: 12px; font-weight: 600;
+      padding: 5px 14px; border-radius: 99px;
+      margin-bottom: 24px; letter-spacing: .5px;
+    }
+    .badge::before { content: '✦'; font-size: 10px; }
+
+    h1 {
+      font-size: clamp(38px, 7vw, 72px);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    h1 .grad {
+      background: linear-gradient(135deg, #c7d2fe 0%, #818cf8 40%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.5vw, 20px);
+      color: #9ca3af;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      font-weight: 400;
+    }
+
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; padding: 15px 36px;
+      border-radius: 14px; text-decoration: none;
+      font-weight: 800; font-size: 16px;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 30px rgba(79,70,229,.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(79,70,229,.6); }
+    .btn-secondary {
+      background: transparent; color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 15px 32px; border-radius: 14px;
+      text-decoration: none; font-weight: 600; font-size: 16px;
+      transition: border-color .2s, background .2s;
+    }
+    .btn-secondary:hover { border-color: var(--indigo); background: rgba(99,102,241,.08); }
+
+    .hero-note {
+      margin-top: 20px;
+      font-size: 13px; color: var(--muted);
+    }
+
+    /* ── HOW IT WORKS ── */
+    section { padding: 100px 5%; }
+    .section-label {
+      text-align: center;
+      font-size: 12px; font-weight: 700; letter-spacing: 2px;
+      color: var(--indigo); text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h2 {
+      text-align: center;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 56px;
+    }
+
+    .steps { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+    .step {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px 32px;
+      flex: 1; min-width: 240px; max-width: 320px;
+      position: relative;
+      transition: border-color .3s, transform .3s;
+    }
+    .step:hover { border-color: var(--indigo); transform: translateY(-4px); }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; margin-bottom: 20px;
+    }
+    .step h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .step p  { color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .kbd {
+      display: inline-block;
+      background: #1e1e38; border: 1px solid #3a3a60;
+      border-radius: 6px; padding: 2px 8px;
+      font-size: 13px; font-weight: 700; font-family: monospace;
+      color: #a5b4fc;
+    }
+
+    /* ── FEATURES ── */
+    .features-bg { background: var(--bg2); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px; max-width: 1100px; margin: 0 auto;
+    }
+    .feat {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px;
+      transition: border-color .3s, transform .3s;
+    }
+    .feat:hover { border-color: rgba(99,102,241,.5); transform: translateY(-3px); }
+    .feat-icon {
+      font-size: 28px; margin-bottom: 14px;
+      display: inline-block;
+    }
+    .feat h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .feat p  { color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    /* ── PROVIDERS ── */
+    .providers { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+    .provider-chip {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 99px; padding: 10px 24px;
+      font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-claude   { background: #f59e0b; }
+    .dot-openai   { background: #10b981; }
+    .dot-deepseek { background: #6366f1; }
+
+    /* ── PRICING ── */
+    .pricing-wrap { display: flex; justify-content: center; }
+    .price-card {
+      background: var(--card); border: 1px solid var(--indigo);
+      border-radius: 28px; padding: 50px 48px;
+      text-align: center; max-width: 440px; width: 100%;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 60px rgba(99,102,241,.15);
+    }
+    .price-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #4f46e5, #a855f7);
+    }
+    .price-badge {
+      display: inline-block;
+      background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.4);
+      color: #a5b4fc; font-size: 12px; font-weight: 700;
+      padding: 4px 14px; border-radius: 99px;
+      margin-bottom: 20px; letter-spacing: 1px;
+    }
+    .price-amount {
+      font-size: 72px; font-weight: 900; letter-spacing: -3px;
+      background: linear-gradient(135deg, #c7d2fe, #c084fc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .price-amount sup { font-size: 32px; vertical-align: top; margin-top: 18px; }
+    .price-desc { color: var(--muted); font-size: 15px; margin: 4px 0 32px; }
+    .price-features { list-style: none; margin-bottom: 36px; text-align: left; }
+    .price-features li {
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+      font-size: 14px; display: flex; align-items: center; gap: 10px;
+    }
+    .price-features li:last-child { border-bottom: none; }
+    .check { color: #22c55e; font-size: 16px; }
+    .btn-buy {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff; padding: 16px;
+      border-radius: 14px; text-decoration: none;
+      font-weight: 800; font-size: 17px;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 8px 30px rgba(79,70,229,.4);
+    }
+    .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(79,70,229,.6); }
+    .price-note { margin-top: 16px; font-size: 12px; color: var(--muted); }
+
+    /* ── FAQ ── */
+    .faq-list { max-width: 700px; margin: 0 auto; }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 22px 0;
+    }
+    .faq-q { font-weight: 700; font-size: 15px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; }
+    .faq-a { color: var(--muted); font-size: 14px; line-height: 1.8; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 20px;
+    }
+    footer p { color: var(--muted); font-size: 13px; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero-btns { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-secondary { width: 100%; text-align: center; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <img src="logo.png" alt="Logo" />
+    <span>Email Improver</span>
+  </a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="nav-cta" href="#pricing">Download Free</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-star">
+    <svg viewBox="-12 -12 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="-10" x2="0" y2="10" gradientUnits="userSpaceOnUse">
+          <stop offset="0%"   stop-color="#c7d2fe"/>
+          <stop offset="50%"  stop-color="#818cf8"/>
+          <stop offset="100%" stop-color="#c084fc"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,-10 C0.6,-0.6 0.6,-0.6 10,0 C0.6,0.6 0.6,0.6 0,10 C-0.6,0.6 -0.6,0.6 -10,0 C-0.6,-0.6 -0.6,-0.6 0,-10 Z" fill="url(#sg)"/>
+    </svg>
+  </div>
+
+  <div class="badge">AI Writing Assistant for Windows</div>
+
+  <h1>
+    Write better emails<br/>
+    in <span class="grad">one keystroke</span>
+  </h1>
+
+  <p class="hero-sub">
+    Select any text, press <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span>, and watch AI instantly improve your email — grammar, clarity, tone, and more. Works in every app.
+  </p>
+
+  <div class="hero-btns">
+    <a class="btn-primary" href="#pricing">
+      ⬇ Download Free
+    </a>
+    <a class="btn-secondary" href="#how">See how it works</a>
+  </div>
+  <p class="hero-note">Windows 10/11 · 100% Free · No subscription · No account needed</p>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <p class="section-label">How it works</p>
+  <h2>Three steps. That's it.</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Select your text</h3>
+      <p>Highlight any email, message, or document text in any application on your PC.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Press <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span></h3>
+      <p>The AI instantly copies, improves, and pastes the text back — all in under 5 seconds.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Review &amp; send</h3>
+      <p>View the result in the floating popup, copy the subject line, regenerate if needed, then send.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features-bg">
+  <p class="section-label">Features</p>
+  <h2>Everything you need</h2>
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-icon">⌨️</div>
+      <h3>Global Hotkey</h3>
+      <p>Works in Gmail, Outlook, Word, Slack — anywhere you type. No copy-pasting into a separate tool.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🌐</div>
+      <h3>Any Language</h3>
+      <p>Automatically detects the language of your text and improves it in that same language. Arabic, Kurdish, English — all supported.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">✉️</div>
+      <h3>Subject Line Generator</h3>
+      <p>Every improvement comes with a suggested subject line you can copy with one click.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⚡</div>
+      <h3>Grammar Only Mode</h3>
+      <p>Just want grammar fixed without rewriting? Switch to Grammar Only mode — your voice stays intact.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🎯</div>
+      <h3>Smart Settings</h3>
+      <p>Choose tone, length (Short / Medium / Long), purpose, recipient, and output format. AI adapts to your exact needs.</p>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🔄</div>
+      <h3>Regenerate</h3>
+      <p>Not happy with the result? Hit Regenerate and get a completely different rewrite from scratch.</p>
+    </div>
+  </div>
+
+  <br/><br/>
+  <p class="section-label" style="margin-bottom:20px;">Works with your AI provider</p>
+  <div class="providers">
+    <div class="provider-chip"><div class="dot dot-claude"></div>Claude (Anthropic)</div>
+    <div class="provider-chip"><div class="dot dot-openai"></div>ChatGPT (OpenAI)</div>
+    <div class="provider-chip"><div class="dot dot-deepseek"></div>DeepSeek</div>
+  </div>
+  <p style="text-align:center; color:var(--muted); font-size:13px; margin-top:16px;">Use your own API key — you control your data and costs</p>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <p class="section-label">Pricing</p>
+  <h2>100% Free. Forever.</h2>
+  <div class="pricing-wrap">
+    <div class="price-card">
+      <div class="price-badge">COMPLETELY FREE</div>
+      <div class="price-amount" style="font-size:60px;">Free</div>
+      <p class="price-desc">No payment. No account. No limits. Just download and use.</p>
+      <ul class="price-features">
+        <li><span class="check">✓</span> Full app — no feature limits</li>
+        <li><span class="check">✓</span> All 3 AI providers (Claude, ChatGPT, DeepSeek)</li>
+        <li><span class="check">✓</span> Grammar Only + Improve modes</li>
+        <li><span class="check">✓</span> Subject line suggestions</li>
+        <li><span class="check">✓</span> Language auto-detection</li>
+        <li><span class="check">✓</span> Lifetime free updates</li>
+        <li><span class="check">✓</span> Windows 10 &amp; 11</li>
+      </ul>
+      <a class="btn-buy" href="EmailImprover_Setup.exe" download>
+        ⬇ Download Free
+      </a>
+      <p class="price-note">You need your own API key from Anthropic, OpenAI, or DeepSeek (free to create)</p>
+
+      <!-- Donate box -->
+      <div style="margin-top:28px; background:#080818; border:1px solid #2a2a55; border-radius:16px; padding:20px 22px; text-align:left;">
+        <p style="color:#a5b4fc; font-size:12px; font-weight:700; letter-spacing:1px; margin-bottom:8px;">♥ SUPPORT THE DEVELOPER</p>
+        <p style="color:#6b7280; font-size:13px; line-height:1.6; margin-bottom:14px;">
+          Email Improver is free. If it saves you time and you'd like to say thanks,
+          a small donation via <strong style="color:#e2e8f0;">FIB balance</strong> is always appreciated.
+        </p>
+        <div style="background:#0d0d22; border:1px solid #1e1e42; border-radius:10px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <span style="color:#fff; font-size:20px; font-weight:800; letter-spacing:2px;">07510593659</span>
+          <span style="color:#5a6080; font-size:12px;">FIB transfer</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <p class="section-label">FAQ</p>
+  <h2>Common questions</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q">Is it really free? <span>+</span></div>
+      <div class="faq-a">Yes, completely free. No payment, no account, no subscription. Just download and use it.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What is an API key? <span>+</span></div>
+      <div class="faq-a">An API key is how you access the AI. You create a free account on Anthropic.com, OpenAI.com, or DeepSeek.com and get a key. You pay those companies only for what you use — usually less than $1/month for normal email use.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Which AI provider should I use? <span>+</span></div>
+      <div class="faq-a">All three are excellent. Claude gives the most natural-sounding results. ChatGPT is the most widely known. DeepSeek is the most affordable. You can switch anytime in settings.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Does it work with Arabic or Kurdish? <span>+</span></div>
+      <div class="faq-a">Yes. The app automatically detects any language and improves the text in that same language.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Is my data private? <span>+</span></div>
+      <div class="faq-a">Your text is sent directly from your computer to the AI provider you chose (Anthropic, OpenAI, or DeepSeek). We never see or store your emails.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What Windows versions are supported? <span>+</span></div>
+      <div class="faq-a">Windows 10 and Windows 11, both 64-bit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Email Improver. Free &amp; open to use. Donate via FIB: <strong style="color:#a5b4fc;">07510593659</strong></p>
+  <div class="footer-links">
+    <a href="mailto:rudaw.a.the.gw@gmail.com">Contact</a>
+    <a href="#pricing">Download Free</a>
+  </div>
+</footer>
+
+</body>
+</html>
